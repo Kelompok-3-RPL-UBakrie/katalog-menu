@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Katalog Menu Mie Satirrg</title>
+    <title>Katalog Menu Mie Satirr</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -23,7 +23,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center gap-2">
                 <div class="w-8 h-8 rounded-full bg-pink-600 flex items-center justify-center text-white font-bold">G</div>
-                <span class="font-bold text-slate-800 text-lg">Mie Satirrg</span>
+                <span class="font-bold text-slate-800 text-lg">Mie Satirr</span>
                 <span class="text-xs bg-sky-100 text-sky-700 font-semibold px-2.5 py-0.5 rounded-full">Official Menu</span>
             </div>
 
@@ -74,7 +74,7 @@
             <!-- Search & Column Toggle -->
             <div class="flex items-center gap-3">
                 <div class="relative flex-1 sm:w-64">
-                    <input type="text" x-model="searchQuery" placeholder="Cari menu Satirrg..."
+                    <input type="text" x-model="searchQuery" placeholder="Cari menu Satirr..."
                         class="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-pink-500">
                     <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                 </div>
