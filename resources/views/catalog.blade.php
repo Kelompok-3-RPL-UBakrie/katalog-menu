@@ -9,14 +9,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
+        [x-cloak] { display: none !important; }
     </style>
 </head>
-<body x-data="{
-    selectedCategory: 'all',
-    searchQuery: '',
-    cols: 4,
-    zoomImage: null
-}">
+<body x-data="catalogPage()">
 
     <!-- Top Navigation Bar -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
@@ -193,6 +189,47 @@
         </div>
     </main>
 
+    <!-- Tombol Chatbot -->
+    <button x-show="!chatOpen" @click="chatOpen = true"
+            class="fixed bottom-5 right-5 z-40 bg-pink-600 hover:bg-pink-700 text-white text-sm font-bold px-4 py-3 rounded-full shadow-lg transition">
+        💬 Tanya Mie Satirr
+    </button>
+
+    <!-- Panel Chatbot -->
+    <div x-show="chatOpen" x-cloak
+         class="fixed bottom-5 right-5 z-50 w-[calc(100vw-2.5rem)] max-w-sm bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+        <div class="bg-pink-600 text-white px-4 py-3 flex items-center justify-between">
+            <div>
+                <p class="font-bold text-sm">Mie Satirr Assistant</p>
+                <p class="text-[11px] text-pink-100">Tanya menu, harga, dan rekomendasi</p>
+            </div>
+            <button @click="chatOpen = false" class="text-pink-100 hover:text-white font-bold">✕</button>
+        </div>
+
+        <div x-ref="chatBox" class="h-80 overflow-y-auto p-4 space-y-3 bg-slate-50">
+            <template x-for="(msg, index) in chatMessages" :key="index">
+                <div :class="msg.role === 'user' ? 'flex justify-end' : 'flex justify-start'">
+                    <div class="max-w-[85%] px-3 py-2 rounded-2xl text-xs leading-relaxed whitespace-pre-line"
+                         :class="msg.role === 'user'
+                            ? 'bg-pink-600 text-white rounded-br-sm'
+                            : 'bg-white text-slate-700 border border-slate-200 rounded-bl-sm'"
+                         x-text="msg.text"></div>
+                </div>
+            </template>
+            <p x-show="chatLoading" class="text-[11px] text-slate-400">Asisten sedang mengetik...</p>
+        </div>
+
+        <form @submit.prevent="sendChat()" class="p-3 border-t border-slate-200 bg-white flex gap-2">
+            <input type="text" x-model="chatInput" maxlength="500"
+                   placeholder="Tanya menu, harga, anggaran..."
+                   class="flex-1 px-3 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-pink-500">
+            <button type="submit" :disabled="chatLoading"
+                    class="bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white text-xs font-bold px-4 py-2 rounded-xl">
+                Kirim
+            </button>
+        </form>
+    </div>
+
     <!-- Image Zoom Modal -->
     <div x-show="zoomImage" x-transition @click="zoomImage = null"
          class="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" style="display: none;">
@@ -202,5 +239,55 @@
         </div>
     </div>
 
+    <script>
+        function catalogPage() {
+            return {
+                selectedCategory: 'all',
+                searchQuery: '',
+                cols: 4,
+                zoomImage: null,
+                chatOpen: false,
+                chatLoading: false,
+                chatInput: '',
+                chatMessages: [
+                    { role: 'bot', text: 'Halo! Saya Mie Satirr Assistant. Tanya menu, harga, atau anggaranmu ya.' }
+                ],
+                async sendChat() {
+                    const text = this.chatInput.trim();
+                    if (!text || this.chatLoading) return;
+
+                    this.chatMessages.push({ role: 'user', text });
+                    this.chatInput = '';
+                    this.chatLoading = true;
+
+                    try {
+                        const response = await fetch('{{ route('chat.send') }}', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                            },
+                            body: JSON.stringify({ message: text })
+                        });
+                        const data = await response.json();
+                        if (!response.ok) throw new Error(data.message || 'Gagal');
+                        this.chatMessages.push({ role: 'bot', text: data.jawaban });
+                    } catch (error) {
+                        this.chatMessages.push({
+                            role: 'bot',
+                            text: 'Maaf, asisten sedang tidak bisa dihubungi. Coba lagi sebentar.'
+                        });
+                    } finally {
+                        this.chatLoading = false;
+                        this.$nextTick(() => {
+                            const box = this.$refs.chatBox;
+                            if (box) box.scrollTop = box.scrollHeight;
+                        });
+                    }
+                }
+            };
+        }
+    </script>
 </body>
 </html>

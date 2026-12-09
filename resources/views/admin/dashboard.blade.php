@@ -102,6 +102,10 @@
                 </div>
 
                 <div class="flex items-center gap-2.5">
+                    <a href="{{ route('admin.chat-logs') }}"
+                       class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl transition">
+                        Riwayat Chat
+                    </a>
                     <a href="{{ route('catalog.index') }}" target="_blank"
                        class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl transition">
                         Lihat Katalog ↗
