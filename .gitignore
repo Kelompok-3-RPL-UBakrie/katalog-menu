@@ -22,3 +22,12 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Dev Dependencie
+/tools/ai/runtime/
+/tools/ai/models/
+/tools/ai/*.tar
+/tools/ai/*.tar.zst
+/tools/ai/*.gguf
+.agents
+/tools/ai/serve.log
