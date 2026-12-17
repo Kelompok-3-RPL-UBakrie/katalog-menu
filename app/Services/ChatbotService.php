@@ -91,20 +91,25 @@ class ChatbotService
             return null;
         }
 
+        if (function_exists('set_time_limit') && PHP_SAPI !== 'cli') {
+            @set_time_limit(190);
+        }
+
         try {
             $response = Http::connectTimeout(3)
-                ->timeout(15)
+                ->timeout(180)
                 ->acceptJson()
                 ->post($baseUrl.'/api/chat', [
                     'model' => $model,
                     'stream' => false,
+                    'think' => false,
                     'messages' => [
                         ['role' => 'system', 'content' => $this->systemPrompt()],
                         ['role' => 'user', 'content' => $message],
                     ],
                     'options' => [
                         'temperature' => 0.2,
-                        'num_predict' => 220,
+                        'num_predict' => 400,
                     ],
                 ]);
         } catch (Throwable $e) {
@@ -121,7 +126,17 @@ class ChatbotService
 
         $answer = trim((string) $response->json('message.content'));
 
-        return $answer === '' ? null : $answer;
+        if ($answer === '') {
+            Log::warning('Chatbot AI mengembalikan konten kosong.', [
+                'done_reason' => $response->json('done_reason'),
+                'eval_count' => $response->json('eval_count'),
+                'has_thinking' => trim((string) $response->json('message.thinking')) !== '',
+            ]);
+
+            return null;
+        }
+
+        return $answer;
     }
 
     private function systemPrompt(): string

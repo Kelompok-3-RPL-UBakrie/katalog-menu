@@ -38,6 +38,32 @@ class ChatbotTest extends TestCase
         $this->assertSame('ai', $result['sumber']);
         $this->assertStringContainsString('15.000', $result['jawaban']);
         $this->assertDatabaseHas('chat_logs', ['sumber' => 'ai']);
+
+        Http::assertSent(function ($request) {
+            return $request['think'] === false
+                && ($request['options']['num_predict'] ?? null) === 400;
+        });
+    }
+
+    public function test_konten_kosong_dengan_thinking_terisi_jatuh_ke_fallback(): void
+    {
+        $this->menu();
+        Http::fake([
+            '*/api/chat' => Http::response([
+                'message' => [
+                    'role' => 'assistant',
+                    'content' => '',
+                    'thinking' => 'Thinking Process...',
+                ],
+                'done_reason' => 'length',
+                'eval_count' => 220,
+            ]),
+        ]);
+
+        $result = app(ChatbotService::class)->ask('menu mie yang murah apa?');
+
+        $this->assertSame('fallback', $result['sumber']);
+        $this->assertStringContainsString('15.000', $result['jawaban']);
     }
 
     public function test_prompt_jailbreak_ditolak_tanpa_memanggil_model(): void
